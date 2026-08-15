@@ -5,13 +5,17 @@
 #include <exception>
 #include <bits/stdc++.h>
 #include <string>
+#include <mutex>
+#include "mylimits.h"
 using namespace std;
+/*
 #define PASS_MAX 14
 #define USERNAME_MAX 19 
 #define UNAME_MAX 20
 #define MAX_NUM_ACCOUNTS 4
-#define ACCTYPE_MAX 32
+#define ACCTYPE_MAX 32*/
 
+mutex mtx;
 
 struct Account{
 	int accountid;
@@ -47,6 +51,7 @@ public:
 	LRUCache(int max_size)
 	:cache_size(max_size){}
 	void set(string key, UserData value){
+		lock_guard<mutex> lock(mtx);
 		auto it = cache_map.find(key);
 		if(it == cache_map.end()){
 			if(cache_map.size() +1 > cache_size){
@@ -63,6 +68,7 @@ public:
 		}	
 	}
 	UserData * get(string key){
+		lock_guard<mutex> lock(mtx);
 		try{
 			if(cache_map.size() == 0){
 				throw CacheEmptyException();
@@ -86,9 +92,11 @@ public:
 		}
 	}
 	bool in_cache(string key){
+		lock_guard<mutex> lock(mtx);
 		return cache_map.find(key) != cache_map.end();
 	}
 	void print_cache(){
+		lock_guard<mutex> lock(mtx);
 		list_it it = cache_list.begin();
 		cout<<"CACHE"<<endl;
 		for(; it!=cache_list.end(); ++it){
@@ -100,4 +108,3 @@ private:
 	list<pair<string , UserData >> cache_list;
 	unsigned int cache_size;
 };
-
