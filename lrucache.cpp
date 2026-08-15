@@ -1,5 +1,6 @@
 #include <iostream>
 #include "lrucache.h"
+#include <thread>
 #include <string.h>
 using namespace std;
 
@@ -48,6 +49,72 @@ void get_exception_test(){
 }
 
 
+void thread_test1(LRUCache * cache){
+	UserData data, data2;
+	data.SignUpId = "jirevner";
+	data.password = "fwkwgw";
+	data.fname = "fwekfwe";
+	data.lname = "fmewkger";
+	data.num_accounts=0;
+	data2.SignUpId = "ewgkrwege";
+	data2.password = "fkwege";
+	data2.fname = "lfewfew";
+	data2.lname = "kfrgwe";
+	data2.num_accounts = 0;
+	for(int i=0; i< MAX_NUM_ACCOUNTS; ++i){
+		Account acc;
+		acc.money =-1;
+		acc.accountid = i;
+		if(i<3)
+			acc.accType = "Checking";
+		else
+			acc.accType = "Saving";
+		data.accounts[i] = acc;
+		data2.accounts[i] = acc;
+	}
+	cache->set("BYE", data);
+	cache->print_cache();
+	cache->set("Hello", data2);
+	cache->print_cache();
+	UserData * ptr = cache->get("BYE");
+	if(ptr != nullptr)
+		cout<<"BYE is in the cache"<<endl;
+	cache->print_cache();
+}
+
+void thread_test2(LRUCache * cache){
+	UserData data, data2;
+    data.SignUpId = "jigrer";
+    data.password = "gregrweher";
+    data.fname = "htrhre";
+    data.lname = "herhtedg";
+    data.num_accounts=0;
+    data2.SignUpId = "ehtrrtee";
+    data2.password = "htrhvd";
+    data2.fname = "lsmafnlwe";
+    data2.lname = "pongerewg";
+    data2.num_accounts = 0;
+    for(int i=0; i< MAX_NUM_ACCOUNTS; ++i){
+        Account acc;
+        acc.money =-1;
+        acc.accountid = i;
+        if(i<3)
+            acc.accType = "Checking";
+        else
+            acc.accType = "Saving";
+        data.accounts[i] = acc;
+        data2.accounts[i] = acc;
+    }
+	cache->set("WHATUP", data);
+	cache->print_cache();
+	cache->set("POPPER",data2);
+	cache->print_cache();
+	UserData * ptr = cache->get("POPPER");
+	if(ptr != nullptr)
+		cout<<"POPPER is in the cache"<<endl;
+	cache->print_cache();
+}
+
 int main(){
 	LRUCache cache(15);
 	UserData dataArr[40];
@@ -72,7 +139,11 @@ int main(){
 		cout<<"true"<<endl;
 	if(cache.in_cache("ERERERERER") == false)
 		cout<<"false"<<endl;
+	thread t1(thread_test1, &cache);
+	thread t2(thread_test2, &cache);
+	t1.join();
+	t2.join();
+	cout<<endl;
 	return 0;
 	
 }
-
