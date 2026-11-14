@@ -289,7 +289,7 @@ void print_accounts(UserData data, int client){
 
 /*Creates a user account so long as A. They dont have 4 accounts [max number of accounts allowed] B. They are making a checking account and have 2 or
 fewer checking accounts [3 is max number of checking accounts allowed C. Making a savings account and have no savings account [only 1 savings account allowed total]
-The server will tell the user if they do not meet this criteria as they send over their requests from the server (lines 243, 251, 255)
+The server will tell the user if they do not meet this criteria as they send over their requests from the server.
 If they do meet the criteria of making a new account the server will do this in the switch case making a checking in case 1 and savings in case 2 setting the money
 to 0 to indicate a valid account and increasing the num_accounts number by 1*/
 void create_account(UserData * data, int client, char * buf){
@@ -336,8 +336,8 @@ void create_account(UserData * data, int client, char * buf){
 	}
 }
 
-/*Helper function to list out the account ids for the client to know what they account Ids they actually can choose from in their account
-when they are trying to deposit, transfer, withdraw, or remove accounts*/
+/*Two helper functions to list out the account ids for the client to know what they account Ids they actually can choose from in their account when they are 
+trying to deposit, transfer, withdraw, or remove accounts*/
 string list_account_ids(UserData * data){
 	string response = string();
 	response += "Here are your Account IDs: ";
@@ -350,9 +350,19 @@ string list_account_ids(UserData * data){
 	return response;
 }
 
-/*Deposits money for a user into the account of their choosing so long as A. they have an account checking or savings and B.they choose an actually valid
-account ie money != -1. The server will tell them if they fail to meet the criteria (lines 290, 299) otherwise it will do what the client requested and
-deposit the money to the requested account number.*/
+/*Created 11/13/2026*/
+string list_account_ids_excluded(UserData * data, int cur){
+	string response = string();
+	response += "Here are your available Account IDs: ";
+	for(int i = 0; i < MAX_NUM_ACCOUNTS; ++i){
+		if(data->accounts[i].money != -1 && data->accounts[i].accType != "" && i + 1 != cur){
+			response += to_string(data->accounts[i].accountid + 1) + " ";
+		}
+	}
+	response += "\n";
+	return response;
+}
+/*Deposits money for a user into the account of their choosing so long as A. they have an account checking or savings and B.they choose an actually valid account ie money != -1. The server will tell them if they fail to meet the criteria otherwise it will do what the client requested and deposit the money to the requested account number.*/
 void deposit_money(UserData * data, int client, char * buf){
 	char * response;
 	int dep_amount=0;
@@ -385,7 +395,7 @@ void deposit_money(UserData * data, int client, char * buf){
 }
 
 /*Withdraws money from the users account as long as A. They have an account (num_accounts > 0) B. They choose a valid account ie money != -1 and 
-C. The amount they choose to withdraw does not over draft their account. The server will tell them if they do not meet this criteria (lines 322 331 341)
+C. The amount they choose to withdraw does not over draft their account. The server will tell them if they do not meet this criteria
 The server reads the account number and the amount of money to withdraw from the client and then if the criteria is met it deducts the amount from
 the specified account*/
 void withdraw_money(UserData * data, int client, char * buf){
@@ -425,9 +435,9 @@ void withdraw_money(UserData * data, int client, char * buf){
 	}
 }
 
-/*Transfers money from one account to another given A. They have at least two accounts (line 358) B. The first account they pick is valid (367)
-C. The second account chosen isnt the same as the first account (line 377) D. the second account chosen is valid (line 381) E. the amount to transfer does not 
-overdraft the first account 392. The server will tell the user/client if any of these fail (359, 368, 378, 382, 393).
+/*Transfers money from one account to another given A. They have at least two accounts B. The first account they pick is valid
+C. The second account chosen isnt the same as the first account D. the second account chosen is valid E. the amount to transfer does not 
+overdraft the first account. The server will tell the user/client if any of these fail.
 The server will read from the user the first account number, check it, the second account number check that, then the amount of money to transfer and check that
 if it finds all is well it will transfer the money from the first account to the second account*/
 void transfer_money(UserData * data, int client, char * buf){
@@ -451,7 +461,7 @@ void transfer_money(UserData * data, int client, char * buf){
 		else{
 			accounts = string();
 			accounts += "Which account would you like to transfer to (Enter Accountid 1-4)?\n";
-			accounts += list_account_ids(data);
+			accounts += list_account_ids_excluded(data, in);
 			write_to(client, (char *)accounts.c_str());
 			read_from(client, buf);
 			int in2 = buf[0] -'0';
@@ -508,8 +518,10 @@ void remove_account(UserData * data,int client, char * buf){
 		}
 		else{
 			if(data->num_accounts > 1){
-				response = (char *)"Which account would you like the money in this account to go to (Enter Accountid 1-4, 0 to withdraw all)?\n";
-				write_to(client, response);
+				accounts = string();
+				accounts += "Which account would you like the money in this account to go to (Enter Accountid 1-4, 0 to withdraw all)?\n";
+				accounts += list_account_ids_excluded(data, in);
+				write_to(client, (char *)accounts.c_str());
 				read_from(client, buf);
 				int new_in = buf[0] - '0';
 				if(new_in == 0){
