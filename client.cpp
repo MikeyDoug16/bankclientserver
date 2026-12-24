@@ -221,10 +221,12 @@ void username_password_work(int client, char * buf, char * user, char * pass){
 	cout<<buf<<"Username: ";
 	get_client_info(user, 'u');
 	write_to(client, user);
-	cout<<"Password: ";
-	get_client_info(pass, 'p');
-//	write_to(client, user);
-	write_to(client, pass);
+	if(strcmp(user, "Quit") != 0 and strcmp(user, "quit") != 0){
+		cout<<"Password: ";
+		get_client_info(pass, 'p');
+	//	write_to(client, user);
+		write_to(client, pass);
+	}
 }
 
 /*Printing the accounts of the user: reads the initial buffer from the server
